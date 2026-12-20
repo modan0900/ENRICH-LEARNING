@@ -1,23 +1,7 @@
-# Cloudflare Pages 設定ファイル (英語予習AIアシスタント)
-# 配置先: リポジトリのルート直下 (wrangler.toml)
-# ※ GEMINI_API_KEY はこのファイルに絶対に記載せず、
-#    Cloudflare 管理画面の Environment variables (Secret) または
-#    `npx wrangler pages secret put GEMINI_API_KEY` で設定してください。
-
 name = "english-prep-ai"
 main = "worker.js"
-compatibility_date = "2026-12-21"
+compatibility_date = "2026-12-19"
 
-# 公開しても問題ない通常の環境変数のみ記入してください
-# [vars]
-# APP_ENV = "production"
-
-# プレビュー / 本番で設定を分けたい場合はコメントを外して使用
-# [env.preview.vars]
-# APP_ENV = "preview"
-
-# [env.production.vars]
-# APP_ENV = "production"
 [assets]
 directory = "./public"
 binding = "ASSETS"

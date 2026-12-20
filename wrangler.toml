@@ -19,3 +19,6 @@ compatibility_date = "2026-12-21"
 
 # [env.production.vars]
 # APP_ENV = "production"
+[assets]
+directory = "./public"
+binding = "ASSETS"

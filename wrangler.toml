@@ -4,8 +4,8 @@
 #    Cloudflare 管理画面の Environment variables (Secret) または
 #    `npx wrangler pages secret put GEMINI_API_KEY` で設定してください。
 
-"$schema" = "./node_modules/wrangler/config-schema.json"
 name = "english-prep-ai"
+main = "worker.js"
 compatibility_date = "2026-12-21"
 
 # 公開しても問題ない通常の環境変数のみ記入してください

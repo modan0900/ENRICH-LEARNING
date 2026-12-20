@@ -1,14 +1,21 @@
 /**
- * Cloudflare Worker: 静的サイト配信 + /api/analyze (Gemini API プロキシ)
- * 環境変数 GEMINI_API_KEY は Cloudflare 管理画面の Secrets / Variables に設定してください。
+ * Cloudflare Worker: 静的サイト配信 + /api/analyze + /api/notes (KV 配信API)
+ * 必要なバインディング:
+ *   - ASSETS (wrangler.toml の [assets])
+ *   - NOTES_KV (wrangler.toml の [[kv_namespaces]])
+ * 必要な Secrets / Environment variables:
+ *   - GEMINI_API_KEY (必須)
+ *   - PUBLISH_PASSWORD (任意: 設定すると配信・削除にパスワードが必要になります)
  */
 
 const MODEL = 'gemini-helium';
+const INDEX_KEY = 'notes:index';
+const NOTE_PREFIX = 'note:';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type'
+  'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Publish-Password'
 };
 
 function jsonResponse(body, status = 200) {
@@ -16,16 +23,44 @@ function jsonResponse(body, status = 200) {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
       ...CORS_HEADERS
     }
   });
+}
+
+function checkPublishPassword(request, env) {
+  const required = (env?.PUBLISH_PASSWORD || '').trim();
+  if (!required) return true; // 未設定なら誰でも配信可能
+  const provided = (request.headers.get('X-Publish-Password') || '').trim();
+  return provided === required;
+}
+
+function checkKv(env) {
+  if (!env?.NOTES_KV) {
+    return jsonResponse(
+      { error: 'Cloudflare KV (NOTES_KV) がバインドされていません。wrangler.toml を確認してください。' },
+      500
+    );
+  }
+  return null;
+}
+
+async function getIndexList(env) {
+  const raw = await env.NOTES_KV.get(INDEX_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 async function handleAnalyze(request, env) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
-
   if (request.method !== 'POST') {
     return jsonResponse({ error: 'Method Not Allowed' }, 405);
   }
@@ -53,7 +88,6 @@ async function handleAnalyze(request, env) {
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-    // 思考レベル medium でリクエスト
     let res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -68,7 +102,6 @@ async function handleAnalyze(request, env) {
       })
     });
 
-    // thinkingConfig が未対応等で 400 になった場合は外して再試行
     if (res.status === 400) {
       res = await fetch(url, {
         method: 'POST',
@@ -114,16 +147,116 @@ async function handleAnalyze(request, env) {
   }
 }
 
+async function handleNotes(request, env, noteId) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  const kvError = checkKv(env);
+  if (kvError) return kvError;
+
+  // GET /api/notes (一覧取得)
+  if (request.method === 'GET' && !noteId) {
+    const notes = await getIndexList(env);
+    return jsonResponse({ notes }, 200);
+  }
+
+  // GET /api/notes/:id (単一ノート取得)
+  if (request.method === 'GET' && noteId) {
+    const raw = await env.NOTES_KV.get(`${NOTE_PREFIX}${noteId}`);
+    if (!raw) {
+      return jsonResponse({ error: '指定されたノートが見つかりません。' }, 404);
+    }
+    return new Response(raw, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        ...CORS_HEADERS
+      }
+    });
+  }
+
+  // POST /api/notes (配信・保存)
+  if (request.method === 'POST' && !noteId) {
+    if (!checkPublishPassword(request, env)) {
+      return jsonResponse({ error: '配信用パスワードが正しくありません。' }, 401);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return jsonResponse({ error: 'JSONの形式が不正です。' }, 400);
+    }
+
+    const note = body?.note;
+    if (!note || !Array.isArray(note.sentences) || note.sentences.length === 0) {
+      return jsonResponse({ error: '配信するノートデータが不正です。' }, 400);
+    }
+
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const title = String(note.title || '英語予習ノート').trim().slice(0, 100);
+    const createdAt = note.createdAt || new Date().toISOString();
+
+    const storedNote = {
+      id,
+      title,
+      createdAt,
+      sentences: note.sentences
+    };
+
+    await env.NOTES_KV.put(`${NOTE_PREFIX}${id}`, JSON.stringify(storedNote));
+
+    const indexList = await getIndexList(env);
+    const entry = {
+      id,
+      title,
+      createdAt,
+      sentenceCount: note.sentences.length
+    };
+    const nextList = [entry, ...indexList].slice(0, 100);
+    await env.NOTES_KV.put(INDEX_KEY, JSON.stringify(nextList));
+
+    return jsonResponse({ ok: true, entry, note: storedNote }, 201);
+  }
+
+  // DELETE /api/notes/:id (削除)
+  if (request.method === 'DELETE' && noteId) {
+    if (!checkPublishPassword(request, env)) {
+      return jsonResponse({ error: '削除用パスワードが正しくありません。' }, 401);
+    }
+
+    await env.NOTES_KV.delete(`${NOTE_PREFIX}${noteId}`);
+    const indexList = await getIndexList(env);
+    const nextList = indexList.filter((item) => item.id !== noteId);
+    await env.NOTES_KV.put(INDEX_KEY, JSON.stringify(nextList));
+
+    return jsonResponse({ ok: true }, 200);
+  }
+
+  return jsonResponse({ error: 'Method Not Allowed' }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // /api/analyze へのアクセスは Gemini API 処理へ
     if (url.pathname === '/api/analyze') {
       return handleAnalyze(request, env);
     }
 
-    // それ以外は public/ 内の静的ファイル（index.html や notes/）を返す
+    if (url.pathname === '/api/notes') {
+      return handleNotes(request, env, null);
+    }
+
+    if (url.pathname.startsWith('/api/notes/')) {
+      const noteId = decodeURIComponent(url.pathname.slice('/api/notes/'.length));
+      if (noteId) {
+        return handleNotes(request, env, noteId);
+      }
+    }
+
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }

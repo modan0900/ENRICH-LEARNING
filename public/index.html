@@ -89,12 +89,12 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="toggleCreatorBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+          ＋ 新規作成
+        </button>
         <button id="openPublishedBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
           <span class="hidden sm:inline">配信一覧</span>
-        </button>
-        <button id="openImportBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-          読込
         </button>
         <button id="openHistoryBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1">
           <span>履歴</span>
@@ -104,11 +104,19 @@
     </div>
   </header>
 
+  <!-- 配信中ノート クイックバー -->
+  <div id="publishedBar" class="no-print hidden bg-emerald-50/70 border-b border-emerald-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto">
+      <span class="text-xs font-bold text-emerald-800 shrink-0">配信中:</span>
+      <div id="publishedBarItems" class="flex items-center gap-2"></div>
+    </div>
+  </div>
+
   <!-- メインコンテンツ -->
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
     <!-- 左カラム：入力フォーム -->
-    <section class="no-print lg:col-span-4 space-y-4">
+    <section id="creatorSection" class="no-print lg:col-span-4 space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div>
           <label for="englishInput" class="block text-sm font-semibold text-slate-800 mb-2">英文を入力（コピペ）</label>
@@ -146,12 +154,12 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 space-y-1.5">
         <p class="font-semibold text-slate-800">💡 使い方のヒント</p>
         <p>・教科書の写真は複数枚まとめて選択でき、順番通りに1つのノートへ統合されます。</p>
-        <p>・作成したノートは「パラグラフごと / 文ごと」に切り替えでき、そのまま「印刷」や「配信・共有」ができます。</p>
+        <p>・作成したノートは「配信・共有」からサイト上に直接配信でき、相手は開くだけで閲覧できます。</p>
       </div>
     </section>
 
     <!-- 右カラム：結果表示エリア -->
-    <section class="lg:col-span-8 space-y-4">
+    <section id="viewerSection" class="lg:col-span-8 space-y-4">
       <!-- 初期空状態 -->
       <div id="emptyState" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-10 text-center flex flex-col items-center justify-center min-h-[360px]">
         <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-4">
@@ -160,7 +168,7 @@
         <h2 class="text-lg font-bold text-slate-800 mb-2">まだ予習ノートがありません</h2>
         <p class="text-sm text-slate-500 max-w-md leading-relaxed">
           左側から英文または教科書の写真を入力して「AIで予習ノートを作成する」を押してください。
-          <br>配信されたノートは右上の「配信一覧」または「読込」から開けます。
+          <br>配信済みのノートがある場合は自動でここに表示されます。
         </p>
       </div>
 
@@ -178,8 +186,8 @@
                 印刷
               </button>
               <button id="openShareBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center gap-1">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                配信・共有
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                サイトに配信
               </button>
               <button id="copyMarkdownBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
@@ -239,53 +247,33 @@
     </div>
   </div>
 
-  <!-- 配信・共有モーダル -->
+  <!-- Cloudflare KV 直接配信モーダル -->
   <div id="shareModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col">
-      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">ノートの配信・共有</h3>
-        <button id="closeShareBtn" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
-      </div>
-      <div class="p-5 overflow-y-auto space-y-4 text-xs">
-        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 space-y-2">
-          <p class="font-bold text-indigo-900">1. 共有リンク / 共有コードで送る</p>
-          <p class="text-indigo-700">リンクやコードをLINEやClassroomで送るだけで、相手がそのまま開けます。</p>
-          <div class="flex flex-wrap gap-2">
-            <button id="copyShareUrlBtn" class="px-3 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">共有リンクをコピー</button>
-            <button id="copyShareCodeBtn" class="px-3 py-2 rounded-lg bg-white border border-indigo-200 text-indigo-700 font-semibold hover:bg-indigo-50 transition">共有コードをコピー</button>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 space-y-2">
-          <p class="font-bold text-emerald-900">2. GitHub / Cloudflare で配信する（notes/フォルダ）</p>
-          <p class="text-emerald-700">JSONファイルをリポジトリの <code>notes/</code> に配置し、下の追記コードを <code>notes/index.json</code> に追加すると、「配信一覧」と短いURLから開けます。</p>
-          <div class="flex flex-wrap gap-2">
-            <button id="downloadJsonBtn" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">配信用JSONをダウンロード</button>
-            <button id="copyIndexEntryBtn" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-50 transition">index.json用コードをコピー</button>
-            <button id="copyShortUrlBtn" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 text-emerald-700 font-semibold hover:bg-emerald-50 transition">短い配信URLをコピー</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ノート読込モーダル -->
-  <div id="importModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">ノートの読み込み</h3>
-        <button id="closeImportBtn" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+        <h3 class="text-base font-bold text-slate-900">サイトへ直接配信（Cloudflare KV）</h3>
+        <button id="closeShareBtn" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
       </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        配信ボタンを押すと、GitHubや再デプロイを経由せずにすぐ公開されます。受け取る側はサイトを開くだけで最新のノートを見られます。
+      </p>
       <div class="space-y-3">
         <div>
-          <label for="importCodeInput" class="block text-xs font-semibold text-slate-700 mb-1">共有コードを貼り付け</label>
-          <textarea id="importCodeInput" rows="4" placeholder="共有コードをここに貼り付けてください" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-          <button id="importCodeBtn" class="mt-2 w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition">コードから読み込む</button>
+          <label for="publishTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">配信タイトル</label>
+          <input id="publishTitleInput" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
-        <div class="border-t border-slate-100 pt-3">
-          <label class="block text-xs font-semibold text-slate-700 mb-1">またはJSONファイルを読み込む</label>
-          <input id="importFileInput" type="file" accept=".json,application/json" class="w-full text-xs text-slate-600">
+        <div>
+          <label for="publishPasswordInput" class="block text-xs font-semibold text-slate-700 mb-1">配信用パスワード（Cloudflareで設定時のみ）</label>
+          <input id="publishPasswordInput" type="password" placeholder="PUBLISH_PASSWORD を未設定なら空欄でOK" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
+        <button id="publishNowBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition disabled:opacity-60">
+          このノートをサイトに配信する
+        </button>
+      </div>
+      <div id="publishResultBox" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2 text-xs">
+        <p class="font-bold text-emerald-900">配信が完了しました！</p>
+        <p class="text-emerald-700">このノート専用の直接URLもコピーできます：</p>
+        <button id="copyPublishedUrlBtn" class="w-full py-2 rounded-lg bg-white border border-emerald-300 text-emerald-800 font-semibold hover:bg-emerald-100 transition">配信URLをコピー</button>
       </div>
     </div>
   </div>
@@ -306,7 +294,9 @@
 
   <script>
     const STORAGE_KEY_HISTORY = 'eng_prep_history_v1';
+    const STORAGE_KEY_PUB_PW = 'eng_prep_publish_pw';
     const API_ENDPOINT = '/api/analyze';
+    const NOTES_API = '/api/notes';
 
     let currentData = null;
     let currentTab = 'main';
@@ -314,9 +304,17 @@
     let showSlash = false;
     let blurTranslation = false;
     let selectedImages = [];
+    let publishedNotes = [];
+    let lastPublishedUrl = '';
+    let creatorOpen = true;
     let toastTimer = null;
 
     const el = {
+      creatorSection: document.getElementById('creatorSection'),
+      viewerSection: document.getElementById('viewerSection'),
+      toggleCreatorBtn: document.getElementById('toggleCreatorBtn'),
+      publishedBar: document.getElementById('publishedBar'),
+      publishedBarItems: document.getElementById('publishedBarItems'),
       englishInput: document.getElementById('englishInput'),
       imageInput: document.getElementById('imageInput'),
       imagePreviewWrap: document.getElementById('imagePreviewWrap'),
@@ -340,7 +338,7 @@
       toggleBlurBtn: document.getElementById('toggleBlurBtn'),
       historyBadge: document.getElementById('historyBadge'),
       toast: document.getElementById('toast'),
-      // モーダル類
+      // モーダル
       historyModal: document.getElementById('historyModal'),
       openHistoryBtn: document.getElementById('openHistoryBtn'),
       closeHistoryBtn: document.getElementById('closeHistoryBtn'),
@@ -349,17 +347,11 @@
       shareModal: document.getElementById('shareModal'),
       openShareBtn: document.getElementById('openShareBtn'),
       closeShareBtn: document.getElementById('closeShareBtn'),
-      copyShareUrlBtn: document.getElementById('copyShareUrlBtn'),
-      copyShareCodeBtn: document.getElementById('copyShareCodeBtn'),
-      downloadJsonBtn: document.getElementById('downloadJsonBtn'),
-      copyIndexEntryBtn: document.getElementById('copyIndexEntryBtn'),
-      copyShortUrlBtn: document.getElementById('copyShortUrlBtn'),
-      importModal: document.getElementById('importModal'),
-      openImportBtn: document.getElementById('openImportBtn'),
-      closeImportBtn: document.getElementById('closeImportBtn'),
-      importCodeInput: document.getElementById('importCodeInput'),
-      importCodeBtn: document.getElementById('importCodeBtn'),
-      importFileInput: document.getElementById('importFileInput'),
+      publishTitleInput: document.getElementById('publishTitleInput'),
+      publishPasswordInput: document.getElementById('publishPasswordInput'),
+      publishNowBtn: document.getElementById('publishNowBtn'),
+      publishResultBox: document.getElementById('publishResultBox'),
+      copyPublishedUrlBtn: document.getElementById('copyPublishedUrlBtn'),
       publishedModal: document.getElementById('publishedModal'),
       openPublishedBtn: document.getElementById('openPublishedBtn'),
       closePublishedBtn: document.getElementById('closePublishedBtn'),
@@ -396,10 +388,25 @@
       try {
         document.execCommand('copy');
         showToast(successMsg);
-      } catch (e) {
+      } catch {
         showToast('コピーに失敗しました', true);
       } finally {
         document.body.removeChild(ta);
+      }
+    }
+
+    function setCreatorVisibility(open) {
+      creatorOpen = open;
+      if (open) {
+        el.creatorSection.classList.remove('hidden');
+        el.viewerSection.classList.remove('lg:col-span-12');
+        el.viewerSection.classList.add('lg:col-span-8');
+        el.toggleCreatorBtn.textContent = '作成欄を閉じる';
+      } else {
+        el.creatorSection.classList.add('hidden');
+        el.viewerSection.classList.remove('lg:col-span-8');
+        el.viewerSection.classList.add('lg:col-span-12');
+        el.toggleCreatorBtn.textContent = '＋ 新規作成';
       }
     }
 
@@ -520,11 +527,9 @@
           detail = errJson?.error || detail;
         } catch {}
         if (res.status === 404) {
-          detail = 'Cloudflare Functions (/api/analyze) が見つかりません。Cloudflare Pages にデプロイしてご利用ください。';
+          detail = 'Cloudflare Worker (/api/analyze) が見つかりません。デプロイ状況を確認してください。';
         }
-        const err = new Error(detail);
-        err.status = res.status;
-        throw err;
+        throw new Error(detail);
       }
 
       const data = await res.json();
@@ -602,7 +607,7 @@
       } catch (err) {
         const msg = String(err?.message || '');
         if (msg.includes('Failed to fetch')) {
-          showToast('生成に失敗しました: サーバー(/api/analyze)に接続できません。Cloudflare Pages上で開いているか確認してください。', true);
+          showToast('生成に失敗しました: サーバー(/api/analyze)に接続できません。', true);
         } else {
           showToast(`生成に失敗しました: ${msg}`, true);
         }
@@ -614,6 +619,7 @@
 
     function applyNote(data, shouldSaveHistory = false) {
       currentData = {
+        id: data.id || null,
         title: data.title || '英語予習ノート',
         createdAt: data.createdAt || new Date().toISOString(),
         sentences: Array.isArray(data.sentences) ? data.sentences : []
@@ -623,6 +629,7 @@
       }
       el.emptyState.classList.add('hidden');
       el.resultArea.classList.remove('hidden');
+      renderPublishedBar();
       render();
     }
 
@@ -676,7 +683,6 @@
       el.noteTitle.textContent = currentData.title || '英語予習ノート';
       el.noteMeta.textContent = `${paragraphs.length} パラグラフ / ${sentences.length} 文`;
 
-      // タブボタン見た目更新
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.dataset.tab === currentTab;
         btn.className = `tab-btn flex flex-col items-center justify-center gap-1 p-3 sm:p-4 rounded-xl border-2 transition ${
@@ -686,7 +692,6 @@
         }`;
       });
 
-      // モードボタン見た目更新
       el.modeSentenceBtn.className = `px-2.5 py-1 rounded-md text-xs font-semibold transition ${
         viewMode === 'sentence' ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'
       }`;
@@ -741,7 +746,6 @@
         return;
       }
 
-      // メイン表示（パラグラフごと / 文ごと）
       if (viewMode === 'paragraph') {
         el.contentContainer.innerHTML = paragraphs.map(p => {
           const textToDisplay = showSlash && p.slash ? p.slash : p.original;
@@ -764,7 +768,6 @@
         return;
       }
 
-      // 文ごと表示（パラグラフ見出し付き）
       let lastParagraph = null;
       el.contentContainer.innerHTML = sentences.map((s, idx) => {
         const pNum = Number(s.paragraph) || 1;
@@ -819,24 +822,167 @@
       copyTextSafely(lines.join('\n'), 'Markdown形式でコピーしました');
     }
 
-    function encodeNoteToCode(note) {
-      const json = JSON.stringify(note);
-      const bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
+    function renderPublishedBar() {
+      if (!publishedNotes || publishedNotes.length === 0) {
+        el.publishedBar.classList.add('hidden');
+        el.publishedBarItems.innerHTML = '';
+        return;
+      }
+      el.publishedBar.classList.remove('hidden');
+      el.publishedBarItems.innerHTML = publishedNotes.map(item => {
+        const isCurrent = currentData && currentData.id === item.id;
+        return `
+          <button data-bar-note-id="${escapeHtml(item.id)}" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold border transition ${
+            isCurrent
+              ? 'bg-emerald-600 text-white border-emerald-600'
+              : 'bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+          }">${escapeHtml(item.title)}</button>
+        `;
+      }).join('');
+
+      el.publishedBarItems.querySelectorAll('[data-bar-note-id]').forEach(btn => {
+        btn.addEventListener('click', () => loadPublishedNote(btn.dataset.barNoteId));
+      });
     }
 
-    function decodeCodeToNote(code) {
-      const binary = atob(code.trim());
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return JSON.parse(new TextDecoder().decode(bytes));
+    async function fetchPublishedIndex() {
+      try {
+        const res = await fetch(NOTES_API, { cache: 'no-store' });
+        if (!res.ok) return [];
+        const data = await res.json();
+        publishedNotes = Array.isArray(data?.notes) ? data.notes : [];
+        renderPublishedBar();
+        return publishedNotes;
+      } catch {
+        return [];
+      }
     }
 
-    function slugifyFilename(title) {
-      const base = (title || 'note').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      return `${base || 'english-note'}-${Date.now().toString().slice(-4)}.json`;
+    async function loadPublishedNote(id) {
+      try {
+        const res = await fetch(`${NOTES_API}/${encodeURIComponent(id)}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const note = await res.json();
+        applyNote(note, false);
+        showToast('配信ノートを表示しました');
+      } catch {
+        showToast('配信ノートの読み込みに失敗しました', true);
+      }
+    }
+
+    async function deletePublishedNote(id, title) {
+      if (!confirm(`「${title}」を配信一覧から削除しますか？`)) return;
+      const savedPw = localStorage.getItem(STORAGE_KEY_PUB_PW) || '';
+      const headers = {};
+      if (savedPw) headers['X-Publish-Password'] = savedPw;
+
+      let res = await fetch(`${NOTES_API}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers
+      });
+
+      if (res.status === 401) {
+        const inputPw = prompt('削除用パスワード（PUBLISH_PASSWORD）を入力してください:');
+        if (inputPw === null) return;
+        localStorage.setItem(STORAGE_KEY_PUB_PW, inputPw);
+        res = await fetch(`${NOTES_API}/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: { 'X-Publish-Password': inputPw }
+        });
+      }
+
+      if (!res.ok) {
+        let detail = `削除に失敗しました (HTTP ${res.status})`;
+        try {
+          const err = await res.json();
+          detail = err?.error || detail;
+        } catch {}
+        return showToast(detail, true);
+      }
+
+      showToast('配信ノートを削除しました');
+      await renderPublishedModalList();
+    }
+
+    async function renderPublishedModalList() {
+      el.publishedList.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">読み込み中...</p>`;
+      const list = await fetchPublishedIndex();
+      if (list.length === 0) {
+        el.publishedList.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">配信中のノートはまだありません。</p>`;
+        return;
+      }
+
+      el.publishedList.innerHTML = list.map(item => `
+        <div class="p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50 flex items-center justify-between gap-3">
+          <button data-modal-note-id="${escapeHtml(item.id)}" class="min-w-0 flex-1 text-left">
+            <p class="font-bold text-sm text-slate-800 truncate">${escapeHtml(item.title)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${item.createdAt ? new Date(item.createdAt).toLocaleString('ja-JP') : ''} / ${item.sentenceCount || 0} 文</p>
+          </button>
+          <button data-delete-note-id="${escapeHtml(item.id)}" data-delete-note-title="${escapeHtml(item.title)}" class="px-2.5 py-1 text-xs text-rose-600 hover:bg-rose-50 rounded-lg shrink-0">削除</button>
+        </div>
+      `).join('');
+
+      el.publishedList.querySelectorAll('[data-modal-note-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await loadPublishedNote(btn.dataset.modalNoteId);
+          el.publishedModal.classList.add('hidden');
+        });
+      });
+
+      el.publishedList.querySelectorAll('[data-delete-note-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          deletePublishedNote(btn.dataset.deleteNoteId, btn.dataset.deleteNoteTitle);
+        });
+      });
+    }
+
+    async function publishCurrentNote() {
+      if (!currentData) return showToast('先に予習ノートを作成してください', true);
+      const title = el.publishTitleInput.value.trim() || currentData.title || '英語予習ノート';
+      const password = el.publishPasswordInput.value.trim();
+
+      if (password) {
+        localStorage.setItem(STORAGE_KEY_PUB_PW, password);
+      }
+
+      el.publishNowBtn.disabled = true;
+      el.publishNowBtn.textContent = '配信中...';
+      el.publishResultBox.classList.add('hidden');
+
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (password) headers['X-Publish-Password'] = password;
+
+        const res = await fetch(NOTES_API, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            note: {
+              ...currentData,
+              title
+            }
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.error || `HTTP ${res.status}`);
+        }
+
+        currentData.id = data.entry?.id || null;
+        currentData.title = title;
+        lastPublishedUrl = `${window.location.origin}${window.location.pathname}?note=${encodeURIComponent(currentData.id)}`;
+        el.publishResultBox.classList.remove('hidden');
+
+        await fetchPublishedIndex();
+        render();
+        showToast('サイトへの配信が完了しました！');
+      } catch (err) {
+        showToast(`配信エラー: ${err?.message || '失敗しました'}`, true);
+      } finally {
+        el.publishNowBtn.disabled = false;
+        el.publishNowBtn.textContent = 'このノートをサイトに配信する';
+      }
     }
 
     function renderHistoryList() {
@@ -874,68 +1020,6 @@
           renderHistoryList();
         });
       });
-    }
-
-    async function loadPublishedList() {
-      el.publishedList.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">読み込み中...</p>`;
-      try {
-        const res = await fetch('./notes/index.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error('notes/index.json が見つかりません');
-        const list = await res.json();
-        if (!Array.isArray(list) || list.length === 0) {
-          el.publishedList.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">配信中のノートはまだありません。</p>`;
-          return;
-        }
-        el.publishedList.innerHTML = list.map(item => `
-          <button data-note-file="${escapeHtml(item.file)}" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition">
-            <p class="font-bold text-sm text-slate-800">${escapeHtml(item.title || item.file)}</p>
-            ${item.date ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.date)}</p>` : ''}
-          </button>
-        `).join('');
-
-        el.publishedList.querySelectorAll('[data-note-file]').forEach(btn => {
-          btn.addEventListener('click', async () => {
-            await loadPublishedNote(btn.dataset.noteFile);
-            el.publishedModal.classList.add('hidden');
-          });
-        });
-      } catch (err) {
-        el.publishedList.innerHTML = `<p class="text-center text-xs text-slate-500 py-6">配信一覧を取得できませんでした（GitHub / Cloudflare 上に <code>notes/index.json</code> を配置すると表示されます）。</p>`;
-      }
-    }
-
-    async function loadPublishedNote(file) {
-      try {
-        const cleanFile = String(file || '').replace(/^\/+/, '');
-        const res = await fetch(`./notes/${encodeURIComponent(cleanFile)}`, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const parsed = await res.json();
-        applyNote(parsed, true);
-        showToast('配信ノートを読み込みました');
-      } catch {
-        showToast('配信ノートの読み込みに失敗しました', true);
-      }
-    }
-
-    async function checkSharedUrl() {
-      const hash = window.location.hash || '';
-      if (hash.startsWith('#share=')) {
-        try {
-          const encoded = decodeURIComponent(hash.slice('#share='.length));
-          const parsed = decodeCodeToNote(encoded);
-          applyNote(parsed, true);
-          showToast('共有リンクからノートを読み込みました');
-          return;
-        } catch {
-          showToast('共有リンクの読み込みに失敗しました', true);
-        }
-      }
-
-      const params = new URLSearchParams(window.location.search);
-      const noteFile = params.get('note');
-      if (noteFile) {
-        await loadPublishedNote(noteFile);
-      }
     }
 
     function renderImagePreviews() {
@@ -992,6 +1076,7 @@
     }
 
     function bindEvents() {
+      el.toggleCreatorBtn.addEventListener('click', () => setCreatorVisibility(!creatorOpen));
       el.analyzeBtn.addEventListener('click', analyzeWithGemini);
 
       el.imageInput.addEventListener('change', async (e) => {
@@ -1059,95 +1144,47 @@
         showToast('履歴を削除しました');
       });
 
-      // 配信・共有モーダル
+      // 直接配信モーダル
       el.openShareBtn.addEventListener('click', () => {
         if (!currentData) return showToast('先に予習ノートを作成してください', true);
+        el.publishTitleInput.value = currentData.title || '';
+        el.publishPasswordInput.value = localStorage.getItem(STORAGE_KEY_PUB_PW) || '';
+        el.publishResultBox.classList.add('hidden');
         el.shareModal.classList.remove('hidden');
       });
       el.closeShareBtn.addEventListener('click', () => el.shareModal.classList.add('hidden'));
-      el.copyShareUrlBtn.addEventListener('click', () => {
-        if (!currentData) return;
-        const code = encodeNoteToCode(currentData);
-        const url = `${window.location.origin}${window.location.pathname}#share=${encodeURIComponent(code)}`;
-        copyTextSafely(url, '共有リンクをコピーしました');
-      });
-      el.copyShareCodeBtn.addEventListener('click', () => {
-        if (!currentData) return;
-        copyTextSafely(encodeNoteToCode(currentData), '共有コードをコピーしました');
-      });
-      el.downloadJsonBtn.addEventListener('click', () => {
-        if (!currentData) return;
-        const filename = slugifyFilename(currentData.title);
-        const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast(`${filename} をダウンロードしました`);
-      });
-      el.copyIndexEntryBtn.addEventListener('click', () => {
-        if (!currentData) return;
-        const filename = slugifyFilename(currentData.title);
-        const entry = JSON.stringify({
-          title: currentData.title,
-          file: filename,
-          date: new Date().toLocaleDateString('ja-JP')
-        }, null, 2);
-        copyTextSafely(entry, 'index.json用の追記コードをコピーしました');
-      });
-      el.copyShortUrlBtn.addEventListener('click', () => {
-        if (!currentData) return;
-        const filename = slugifyFilename(currentData.title);
-        const url = `${window.location.origin}${window.location.pathname}?note=${encodeURIComponent(filename)}`;
-        copyTextSafely(url, '短い配信URLをコピーしました');
-      });
-
-      // 読込モーダル
-      el.openImportBtn.addEventListener('click', () => el.importModal.classList.remove('hidden'));
-      el.closeImportBtn.addEventListener('click', () => el.importModal.classList.add('hidden'));
-      el.importCodeBtn.addEventListener('click', () => {
-        try {
-          const parsed = decodeCodeToNote(el.importCodeInput.value);
-          applyNote(parsed, true);
-          el.importCodeInput.value = '';
-          el.importModal.classList.add('hidden');
-          showToast('共有コードからノートを読み込みました');
-        } catch {
-          showToast('共有コードの形式が正しくありません', true);
+      el.publishNowBtn.addEventListener('click', publishCurrentNote);
+      el.copyPublishedUrlBtn.addEventListener('click', () => {
+        if (lastPublishedUrl) {
+          copyTextSafely(lastPublishedUrl, '配信URLをコピーしました');
         }
-      });
-      el.importFileInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || ''));
-            applyNote(parsed, true);
-            el.importModal.classList.add('hidden');
-            showToast('JSONファイルからノートを読み込みました');
-          } catch {
-            showToast('JSONファイルの形式が正しくありません', true);
-          } finally {
-            el.importFileInput.value = '';
-          }
-        };
-        reader.readAsText(file);
       });
 
       // 配信一覧モーダル
       el.openPublishedBtn.addEventListener('click', () => {
         el.publishedModal.classList.remove('hidden');
-        loadPublishedList();
+        renderPublishedModalList();
       });
       el.closePublishedBtn.addEventListener('click', () => el.publishedModal.classList.add('hidden'));
     }
 
-    function init() {
+    async function init() {
       updateHistoryBadge();
       bindEvents();
-      checkSharedUrl();
+
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get('note');
+      const list = await fetchPublishedIndex();
+
+      if (targetId) {
+        setCreatorVisibility(false);
+        await loadPublishedNote(targetId);
+      } else if (list.length > 0) {
+        setCreatorVisibility(false);
+        await loadPublishedNote(list[0].id);
+      } else {
+        setCreatorVisibility(true);
+      }
     }
 
     init();

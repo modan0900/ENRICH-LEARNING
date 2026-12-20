@@ -1,6 +1,6 @@
 /**
- * Cloudflare Pages Function: /api/analyze
- * 環境変数 GEMINI_API_KEY を使ってサーバー側から Gemini API を呼び出します。
+ * Cloudflare Worker: 静的サイト配信 + /api/analyze (Gemini API プロキシ)
+ * 環境変数 GEMINI_API_KEY は Cloudflare 管理画面の Secrets / Variables に設定してください。
  */
 
 const MODEL = 'gemini-helium';
@@ -21,13 +21,17 @@ function jsonResponse(body, status = 200) {
   });
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS_HEADERS });
-}
+async function handleAnalyze(request, env) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
 
-export async function onRequestPost(context) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ error: 'Method Not Allowed' }, 405);
+  }
+
   try {
-    const apiKey = (context.env?.GEMINI_API_KEY || '').trim();
+    const apiKey = (env?.GEMINI_API_KEY || '').trim();
     if (!apiKey) {
       return jsonResponse(
         { error: 'Cloudflareの環境変数 GEMINI_API_KEY が設定されていません。' },
@@ -37,7 +41,7 @@ export async function onRequestPost(context) {
 
     let body;
     try {
-      body = await context.request.json();
+      body = await request.json();
     } catch {
       return jsonResponse({ error: 'リクエストJSONの形式が不正です。' }, 400);
     }
@@ -109,3 +113,21 @@ export async function onRequestPost(context) {
     );
   }
 }
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    // /api/analyze へのアクセスは Gemini API 処理へ
+    if (url.pathname === '/api/analyze') {
+      return handleAnalyze(request, env);
+    }
+
+    // それ以外は public/ 内の静的ファイル（index.html や notes/）を返す
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+
+    return new Response('Not Found', { status: 404 });
+  }
+};
